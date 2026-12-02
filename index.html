@@ -192,6 +192,23 @@ h2::before{content:"✦ ";color:var(--pk)}
 .lk:hover{filter:none;color:var(--pk)}
 .bkm{flex-basis:100%;text-align:center;letter-spacing:.06em;text-transform:none;font-size:11px;min-height:14px}
 .bkm .lk{margin-left:6px}
+/* disponibilidade */
+.cd.un{background:repeating-linear-gradient(135deg,rgba(20,20,20,.09) 0 5px,transparent 5px 10px),#dcd9d2}
+.cd.un .dn{opacity:.5}
+.tg.ind{background:transparent;border:1px dashed rgba(20,20,20,.55);color:var(--ink);opacity:.75;font-size:9px;letter-spacing:.06em}
+.tg.ind.cl{border-style:solid;opacity:1}
+.rs{display:block;font-size:9px;font-weight:600;opacity:.7;word-break:break-word;line-height:1.15}
+@media(max-width:600px){.tg.ind{font-size:7px}.rs{font-size:8px}}
+.avb{margin-top:8px;width:100%}
+.avb.sec{background:var(--ow)}
+.avb.on{background:var(--ink);color:var(--ow)}
+.avi{width:100%;margin-top:8px}
+.avn{font-size:11px;opacity:.6;margin-top:6px;font-weight:600}
+.mcd.un{background:repeating-linear-gradient(135deg,rgba(20,20,20,.09) 0 4px,transparent 4px 8px),#dcd9d2;color:rgba(20,20,20,.5);border-style:dashed;cursor:not-allowed}
+.mcd.un:disabled{opacity:1}
+.mcd.un i{font-size:7px;letter-spacing:.04em}
+.mcl{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;font-weight:700;opacity:.7}
+.mcs{flex:none;width:14px;height:14px;border:1.5px dashed var(--ink);border-radius:4px;background:repeating-linear-gradient(135deg,rgba(20,20,20,.09) 0 3px,transparent 3px 6px),#dcd9d2}
 </style>
 </head>
 <body>
@@ -253,7 +270,7 @@ try{
 S.orders.forEach(function(o){o.phone=o.phone||"";o.start=o.start||"";o.notes=o.notes||"";o.items=o.items||[]});
 S.prices=S.prices||{feed:40,stories:40,cover:40,extra:15,disc:10,min:10};S.quo=S.quo||{name:'',feed:0,stories:0,car:[]};
 if(!S.v2){S.orders.forEach(function(o){o.st=[0,0,1,2,3,4][o.st]||0});S.v2=1}
-S.agS=S.agS||0;S.tasks=S.tasks||{};
+S.agS=S.agS||0;S.tasks=S.tasks||{};S.wkOpen=S.wkOpen||{};S.closed=S.closed||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function pd(o){return o.val*o.pay/100}
 function inR(ym){var a=ym.split("-");return +a[0]===S.y&&(S.m===0||+a[1]===S.m)}
@@ -276,6 +293,7 @@ $("add").onclick=function(){
   var name=$("nName").value.trim(),ref=$("nRef").value,val=parseFloat($("nVal").value),qty=Math.max(1,+$("nQty").value||1);
   if(!name||!ref||isNaN(val)){$("err").textContent="Preencha cliente, mês de referência e valor.";return}
   $("err").textContent="";
+  var dv=$("nDue").dataset.v||"";if(dv&&blk(dv)){$("err").textContent="Esta data está indisponível (fim de semana ou fechada). Escolha outra data de entrega.";return}
   var items=[];for(var i=1;i<=Math.min(qty,30);i++)items.push({id:Date.now()+i,n:"Arte "+pad(i),f:"Feed",d:false});
   S.orders.push({id:Date.now(),name:name,phone:$("nPhone").value.trim(),ref:ref,pkg:$("nPkg").value,qty:qty,due:$("nDue").dataset.v||"",start:today(),notes:"",val:val,pay:+$("nPay").value,st:0,items:items});
   var a=ref.split("-");S.y=+a[0];if(S.m!==0)S.m=+a[1];fy.value=S.y;fm.value=S.m;
@@ -489,6 +507,10 @@ var TI={tB:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7"
 function ico(p){var s=el('span','ic');s.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';return s}
 Object.keys(TI).forEach(function(k){var b=$(k);b.insertBefore(ico(TI[k]),b.firstChild)});
 var agY=now.getFullYear(),agM=now.getMonth(),agSel=today(),story=false,evC={};
+function wkd(k){var w=new Date(k+'T12:00:00').getDay();return w===0||w===6}
+function isCl(k){return S.closed[k]!=null}
+function isWe(k){return wkd(k)&&!S.wkOpen[k]}
+function blk(k){return isCl(k)?'cl':isWe(k)?'we':''}
 var STT=['● AGENDA ABERTA','✦ ÚLTIMAS VAGAS','★ AGENDA CHEIA'],WD=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
 function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
@@ -504,7 +526,7 @@ var bf=addD(nth(y,10,4,4),1);A(c,bf,'Black Friday');A(c,addD(bf,3),'Cyber Monday
 return evC[y]={h:h,c:c}}
 function dstr(k){return new Date(k+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}
 function renderAg(){
-var r=$('pAg');r.textContent='';
+var r=$('pAg');r.textContent='';var rsEl={};
 var EV=evs(agY),dl={};S.orders.forEach(function(o){if(o.due)(dl[o.due]=dl[o.due]||[]).push(o)});
 var stb=el('button','stt stt'+S.agS,STT[S.agS]);stb.onclick=function(){S.agS=(S.agS+1)%3;save();renderAg()};
 var mt=MS[agM]+' '+agY;
@@ -513,18 +535,19 @@ else{var hd=el('div','agh'),nv=el('div','st'),pv=el('button',null,'←'),nx=el('
 pv.onclick=function(){agM--;if(agM<0){agM=11;agY--}agAnim='fxl';renderAg()};nx.onclick=function(){agM++;if(agM>11){agM=0;agY++}agAnim='fxr';renderAg()};
 
 nv.appendChild(pv);var tt=el('span','num agt');tt.appendChild(el('span','spin','✦'));tt.appendChild(document.createTextNode(' '+mt));nv.appendChild(tt);nv.appendChild(nx);rt.appendChild(sb);hd.appendChild(nv);hd.appendChild(rt);r.appendChild(hd)}
-var lg=el('div','lg');[['tdv',story?'Ocupado':'Entrega'],['th','Feriado'],['tc','Data comemorativa']].forEach(function(x){lg.appendChild(el('span','tg '+x[0],x[1]))});
+var lg=el('div','lg');[['tdv',story?'Ocupado':'Entrega'],['th','Feriado'],['tc','Data comemorativa'],['ind','Indisponível']].forEach(function(x){lg.appendChild(el('span','tg '+x[0],x[1]))});
 var cal=el('div','cal '+agAnim),wd=el('div','cwd');agAnim='';WD.forEach(function(w){wd.appendChild(el('div',null,w))});cal.appendChild(wd);
 var g=el('div','cg'),f=new Date(agY,agM,1).getDay(),dim=new Date(agY,agM+1,0).getDate(),n=Math.ceil((f+dim)/7)*7;
 for(var i=0;i<n;i++){var d=i-f+1;
 if(d<1||d>dim){g.appendChild(el('div','cd em'));continue}
-var k=agY+'-'+pad(agM+1)+'-'+pad(d),dw=i%7,c=el('div','cd'+(dw===0||dw===6?' we':'')+(k===today()?' td':'')+(!story&&k===agSel?' sel':''));
+var k=agY+'-'+pad(agM+1)+'-'+pad(d),dw=i%7,bl=blk(k),c=el('div','cd'+(dw===0||dw===6?' we':'')+(bl?' un':'')+(k===today()?' td':'')+(!story&&k===agSel?' sel':''));
 c.appendChild(el('span','dn',String(d)));
 (EV.h[k]||[]).forEach(function(t){c.appendChild(el('span','tg th',t))});
 (EV.c[k]||[]).forEach(function(t){c.appendChild(el('span','tg tc',t))});
 var ds=dl[k]||[];
-if(story){if(ds.length)c.appendChild(el('span','tg tdv',ds.length>=3?'● AGENDA FECHADA':'✦ OCUPADO'))}
-else{ds.forEach(function(o){c.appendChild(el('span','tg tdv',o.name))});var tk=S.tasks[k];if(tk&&tk.length)c.appendChild(el('span','tk','✓ '+tk.filter(function(x){return x.d}).length+'/'+tk.length));
+if(story){if(bl)c.appendChild(el('span','tg ind'+(bl==='cl'?' cl':''),bl==='cl'?'✦ AGENDA FECHADA':'● INDISPONÍVEL'));else if(ds.length)c.appendChild(el('span','tg tdv',ds.length>=3?'● AGENDA FECHADA':'✦ OCUPADO'))}
+else{if(bl==='we')c.appendChild(el('span','tg ind','FIM DE SEMANA'));else if(bl==='cl'){c.appendChild(el('span','tg ind cl','🔒 FECHADO'));var rz=el('span','rs',S.closed[k]||'');rsEl[k]=rz;c.appendChild(rz)}else if(wkd(k))c.appendChild(el('span','tk','✦ LIBERADO'));
+ds.forEach(function(o){c.appendChild(el('span','tg tdv',o.name))});var tk=S.tasks[k];if(tk&&tk.length)c.appendChild(el('span','tk','✓ '+tk.filter(function(x){return x.d}).length+'/'+tk.length));
 c.onclick=(function(kk){return function(){agSel=kk;pnAnim=true;renderAg()}})(k)}
 g.appendChild(c)}
 cal.appendChild(g);
@@ -532,6 +555,7 @@ if(story){r.appendChild(cal);var lg2=lg;lg2.style.marginTop='14px';r.appendChild
 r.appendChild(lg);
 var gr=el('div','dgrid'),pn=el('div','box'+(pnAnim?' fxp':''));pnAnim=false;gr.appendChild(cal);gr.appendChild(pn);r.appendChild(gr);
 pn.appendChild(el('h2',null,dstr(agSel)));
+avPanel(pn,rsEl);
 pn.appendChild(el('div','pt','Datas'));
 var dh=(EV.h[agSel]||[]).map(function(t){return['th',t]}).concat((EV.c[agSel]||[]).map(function(t){return['tc',t]}));
 if(!dh.length)pn.appendChild(el('div','empty','nenhuma data neste dia'));
@@ -548,6 +572,19 @@ w.appendChild(cb);w.appendChild(el('span','t'+(it.d?' d':''),it.t));w.appendChil
 var ad=el('div','addit'),ni=el('input'),ab=el('button',null,'+ Tarefa');ni.placeholder='Tarefa pessoal ou do estúdio';
 ab.onclick=function(){var t=ni.value.trim();if(!t)return;(S.tasks[agSel]=S.tasks[agSel]||[]).push({id:Date.now(),t:t,d:false});save();renderAg()};
 ad.appendChild(ni);ad.appendChild(ab);pn.appendChild(ad)}
+function avPanel(pn,rsEl){var k=agSel;pn.appendChild(el('div','pt','Disponibilidade'));
+function go(fn){return function(){fn();save();renderAg()}}
+if(isWe(k)){var t=el('span','tg ind','FIM DE SEMANA');t.style.marginBottom='4px';t.style.maxHeight='none';pn.appendChild(t);
+pn.appendChild(el('div','avn','Indisponível por padrão. Libere só se for trabalhar neste fim de semana.'));
+var lb=el('button','avb','🔓 Liberar esta data');lb.onclick=go(function(){S.wkOpen[k]=1});pn.appendChild(lb);return}
+if(isCl(k)){var ri=el('input','avi');ri.placeholder='Motivo privado (opcional)';ri.maxLength=80;ri.value=S.closed[k]||'';
+ri.oninput=function(){S.closed[k]=ri.value.trim();save();if(rsEl[k])rsEl[k].textContent=S.closed[k]};
+pn.appendChild(ri);
+var ob=el('button','avb on','🔓 Reabrir Data');ob.onclick=go(function(){delete S.closed[k]});pn.appendChild(ob)}
+else{var ci=el('input','avi');ci.placeholder='Motivo privado (Folga, Viagem, Compromisso…)';ci.maxLength=80;pn.appendChild(ci);
+var cb=el('button','avb','🔒 Fechar Data (Indisponível)');cb.onclick=go(function(){S.closed[k]=ci.value.trim()});pn.appendChild(cb)}
+if(wkd(k)&&S.wkOpen[k]){var bb=el('button','avb sec','Voltar a bloquear este fim de semana');bb.onclick=go(function(){delete S.wkOpen[k];delete S.closed[k]});pn.appendChild(bb)}
+pn.appendChild(el('div','avn','O motivo é privado: no Modo Story aparece apenas "AGENDA FECHADA".'))}
 var EYE='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',agAnim='',pnAnim=false,mcOpen=false,mcY=now.getFullYear(),mcM=now.getMonth();
 function tgl(on,fn){var b=el('button','tgl'+(on?' on':''));b.setAttribute('aria-pressed',on?'true':'false');b.title='Modo Story';b.setAttribute('aria-label','Modo Story');b.appendChild(el('i','sw'));b.onclick=fn;return b}
 function fmtD(k){return k.split('-').reverse().join('/')}
@@ -564,10 +601,10 @@ hd.appendChild(pv);hd.appendChild(el('b',null,MS[mcM]+' '+mcY));hd.appendChild(n
 var g=el('div','mcg');['D','S','T','Q','Q','S','S'].forEach(function(w){g.appendChild(el('div','mcw',w))});
 var f=new Date(mcY,mcM,1).getDay(),dim=new Date(mcY,mcM+1,0).getDate(),i;
 for(i=0;i<f;i++)g.appendChild(el('span'));
-for(i=1;i<=dim;i++){(function(d){var k=mcY+'-'+pad(mcM+1)+'-'+pad(d),n=dl[k]||0,b=el('button','mcd'+(n?' bk':'')+(EV.h[k]?' ho':'')+(k===sel?' sl':''),String(d));b.type='button';
-if(n)b.appendChild(el('i',null,String(n)));
+for(i=1;i<=dim;i++){(function(d){var k=mcY+'-'+pad(mcM+1)+'-'+pad(d),n=dl[k]||0,bl=blk(k),b=el('button','mcd'+(bl?' un':n?' bk':'')+(EV.h[k]?' ho':'')+(k===sel?' sl':''),String(d));b.type='button';
+if(bl){b.disabled=true;b.title=bl==='cl'?'Data fechada':'Fim de semana (indisponível)';b.appendChild(el('i',null,bl==='cl'?'🔒':'FIM'))}else if(n)b.appendChild(el('i',null,String(n)));
 b.onclick=function(){var di=$('nDue');di.dataset.v=k;di.value=fmtD(k);$('dInfo').textContent=dueInfo(k);mcOpen=false;renderMc()};g.appendChild(b)})(i)}
-m.appendChild(g)}
+m.appendChild(g);var lg=el('div','mcl');lg.appendChild(el('span','mcs'));lg.appendChild(el('span',null,'Indisponível (fim de semana ou data fechada)'));m.appendChild(lg)}
 $('nDue').onclick=function(){var v=this.dataset.v;if(v){mcY=+v.slice(0,4);mcM=+v.slice(5,7)-1}else{mcY=S.y;mcM=(S.m||now.getMonth()+1)-1}mcOpen=!mcOpen;renderMc()};
 function bkMsg(t,acts){var m=$('bkm');m.textContent=t;(acts||[]).forEach(function(a){var b=el('button','lk',a[0]);b.onclick=a[1];m.appendChild(b)})}
 $('bkx').onclick=function(){var txt=JSON.stringify({app:'REPY GRID',v:2,at:new Date().toISOString(),data:S},null,1);
@@ -578,7 +615,7 @@ $('bkf').onchange=function(){var f=this.files[0];if(!f)return;
 f.text().then(function(t){var j=JSON.parse(t),d=j&&j.data;if(!d||!Array.isArray(d.orders))throw 0;
 bkMsg('Backup com '+d.orders.length+' pedido(s). Restaurar substitui os dados atuais.',[['Confirmar',function(){restore(d)}],['Cancelar',function(){bkMsg('')}]])}).catch(function(){bkMsg('Arquivo inválido: use um backup .json do REPY GRID.')})};
 function restore(d){d.orders.forEach(function(o){o.phone=o.phone||'';o.start=o.start||'';o.notes=o.notes||'';o.items=o.items||[]});
-d.inc=d.inc||[];d.prices=d.prices||{feed:40,stories:40,cover:40,extra:15,disc:10,min:10};d.quo=d.quo||{name:'',feed:0,stories:0,car:[]};d.tasks=d.tasks||{};d.agS=d.agS||0;d.v2=1;d.y=d.y||now.getFullYear();d.m=d.m==null?now.getMonth()+1:d.m;d.tab=d.tab||'board';d.type=d.type||'Todos';
+d.inc=d.inc||[];d.prices=d.prices||{feed:40,stories:40,cover:40,extra:15,disc:10,min:10};d.quo=d.quo||{name:'',feed:0,stories:0,car:[]};d.tasks=d.tasks||{};d.wkOpen=d.wkOpen||{};d.closed=d.closed||{};d.agS=d.agS||0;d.v2=1;d.y=d.y||now.getFullYear();d.m=d.m==null?now.getMonth()+1:d.m;d.tab=d.tab||'board';d.type=d.type||'Todos';
 S=d;open=null;fy.value=S.y;fm.value=S.m;save();render();bkMsg('Backup restaurado ✓')}
 function render(){
   var o=null;
