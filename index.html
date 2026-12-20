@@ -1270,7 +1270,7 @@ function drawVt(){vg.textContent='';[['grid','Grade em blocos','<rect x="3" y="3
 if(S.pview!=='list')S.pview='grid';drawVt();
 row.appendChild(si);row.appendChild(ss);row.appendChild(sw);row.appendChild(vg);fl.appendChild(row);drawPills();drawCards()}
 var cliView='cards';
-function omk(o){var d=o.start||o.due||'';if(/^\d{4}-\d{2}/.test(d))return d.slice(0,7);var t=oTs(o);if(!t)return '';var x=new Date(t);return x.getFullYear()+'-'+pad(x.getMonth()+1)}
+function omk(o){var d=String(o.due||'').trim();return /^\d{4}-\d{2}/.test(d)?d.slice(0,7):''}
 function artTxt(n){return n+(n===1?' arte':' artes')}
 function mesTxt(n){return n+(n===1?' mês':' meses')}
 function mbdEl(c){var e=el('span','mbd'+(c.mt>=3?' pt':''));if(c.mt>=3){e.appendChild(el('span','gs','★'));e.appendChild(document.createTextNode(' '))}e.appendChild(document.createTextNode(c.mt<=0?'sem parceria ainda':mesTxt(c.mt)+' de parceria'));if(c.prev)e.title=c.mo+' com projetos cadastrados + '+c.prev+' anteriores';return e}
