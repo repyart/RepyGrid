@@ -397,9 +397,13 @@ body:not(.story) .ens .box.e0{background:#F6A1B5}body:not(.story) .ens .box.e1{b
 .cfp .cfb{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .cfp .cfb small{font-size:11px;opacity:.7;font-weight:600}
 .cfp button.cfx{background:none;border:0;padding:2px 0;font-size:12px;font-weight:700;text-decoration:underline;text-decoration-color:#F6A1B5;text-decoration-thickness:2px;color:#0D0D0D}
-.psort{display:flex;align-items:center;gap:6px;font-weight:800;font-size:12px;letter-spacing:.04em;color:#0D0D0D}
+.prow{align-items:center}
+.prow input,.prow select{height:44px;box-sizing:border-box;margin:0;padding-top:0;padding-bottom:0}
+.psort{display:flex;align-items:center;margin:0}
+.psort select{width:100%}
+.vtg{align-items:center}
 .vtg{display:flex;gap:6px}
-.vtg button{padding:7px 10px;background:#fff;color:#0D0D0D;line-height:0}
+.vtg button{width:44px;height:44px;box-sizing:border-box;padding:0;margin:0;display:grid;place-items:center;background:#fff;color:#0D0D0D;line-height:0}
 .vtg button.on{background:#F6A1B5}
 .vtg svg{width:18px;height:18px}
 .board.plist{grid-template-columns:1fr;gap:12px}
@@ -1249,8 +1253,8 @@ else l.sort(function(x,y){return oTs(y)-oTs(x)||S.orders.indexOf(y)-S.orders.ind
 if(!l.length)b.appendChild(el('div','empty','nenhum projeto encontrado'));l.forEach(function(o){b.appendChild(lst?plrow(o):pcard(o))})}
 var row=el('div','prow'),si=el('input'),ss=el('select');si.placeholder='Buscar por projeto ou cliente';si.value=pq;si.oninput=function(){pq=si.value;drawPills();drawCards()};
 [['all','Todos os status'],['run','Em andamento'],['done','Concluído']].forEach(function(x){var op=el('option',null,x[1]);op.value=x[0];ss.appendChild(op)});ss.value=pst;ss.onchange=function(){pst=ss.value;drawPills();drawCards()};
-var sw=el('label','psort'),so=el('select');sw.appendChild(el('span',null,'Ordenar por'));so.setAttribute('aria-label','Ordenar por');
-[['recent','Adicionados recentemente'],['alpha','Ordem alfabética (A → Z)'],['due','Prazo de entrega mais próximo']].forEach(function(x){var op=el('option',null,x[1]);op.value=x[0];so.appendChild(op)});so.value=psort;so.onchange=function(){psort=so.value;drawCards()};sw.appendChild(so);
+var sw=el('label','psort'),so=el('select');so.setAttribute('aria-label','Ordenar por');
+[['recent','Ordenar: Mais recentes'],['alpha','Ordenar: A → Z'],['due','Ordenar: Prazo mais próximo']].forEach(function(x){var op=el('option',null,x[1]);op.value=x[0];so.appendChild(op)});so.value=psort;so.onchange=function(){psort=so.value;drawCards()};sw.appendChild(so);
 var vg=el('div','vtg');vg.setAttribute('role','group');vg.setAttribute('aria-label','Modo de visualização');
 function drawVt(){vg.textContent='';[['grid','Grade em blocos','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],['list','Lista','<path d="M3 6h18M3 12h18M3 18h18"/>']].forEach(function(x){var bt=el('button',S.pview===x[0]?'on':'');bt.type='button';bt.title=x[1];bt.setAttribute('aria-label',x[1]);bt.setAttribute('aria-pressed',S.pview===x[0]?'true':'false');bt.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg>';bt.onclick=function(){if(S.pview===x[0])return;S.pview=x[0];save();drawVt();drawCards()};vg.appendChild(bt)})}
 if(S.pview!=='list')S.pview='grid';drawVt();
