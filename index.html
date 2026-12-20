@@ -351,11 +351,11 @@ body.sbc .cbt:hover{background:#F6A1B5;border-color:#F6A1B5}
 .arts{display:block;font-size:11px;font-weight:600;opacity:.65;margin-top:2px;white-space:nowrap}
 .apj{text-align:right}
 .mbd{display:inline-block;background:#FBD5DF;color:#0D0D0D;border:1.5px solid #0D0D0D;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:800;white-space:nowrap}
-.mbd.pt{background:#F6A1B5}
-.gs{color:#E8B931;text-shadow:0 0 6px rgba(232,185,49,.55)}
-.dbh h3 .gstar{font-size:18px;line-height:1;font-style:normal;margin-right:6px;vertical-align:-1px;color:#E8B931;background:linear-gradient(110deg,#C8921A 0%,#FFE9A0 35%,#E8B931 50%,#FFF3B0 65%,#C8921A 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 4px rgba(232,185,49,.6));animation:gshine 3.2s linear infinite}
-@keyframes gshine{0%{background-position:120% 0}100%{background-position:-120% 0}}
-@media (prefers-reduced-motion:reduce){.dbh h3 .gstar{animation:none}}
+.mbd.pt{background:linear-gradient(135deg,#C89D3C 0%,#F5E199 50%,#D4AF37 100%);border:2px solid #0D0D0D;color:#0D0D0D;font-weight:800;padding:2px 10px}
+.gs{font-size:14px;font-weight:900;line-height:1;display:inline-block;background:linear-gradient(135deg,#9E7318 0%,#E8C55A 45%,#FFF0A6 60%,#B8861B 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0px 1px 0px #0D0D0D);animation:none}
+.dbh h3 .gstar{font-size:20px;line-height:1;font-style:normal;margin-right:6px;vertical-align:-1px;font-weight:900;display:inline-block;background:linear-gradient(135deg,#9E7318 0%,#E8C55A 45%,#FFF0A6 60%,#B8861B 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0px 1px 0px #0D0D0D);animation:none}
+.dbk.gold .dbh{background:linear-gradient(135deg,#C89D3C 0%,#F5E199 45%,#D4AF37 70%,#B88A28 100%);border-bottom:2px solid #0D0D0D}
+.dbk.gold .dbh h3{color:#0D0D0D;font-weight:800}
 .cfh{display:block;font-size:11px;font-weight:600;opacity:.7;margin-top:4px}
 .dbk.late{background:#F6A1B5}
 .dbk.late .dbh{background:#0D0D0D;color:#F6A1B5}
@@ -1272,8 +1272,9 @@ row.appendChild(si);row.appendChild(ss);row.appendChild(sw);row.appendChild(vg);
 var cliView='cards';
 function omk(o){var d=String(o.due||'').trim();return /^\d{4}-\d{2}/.test(d)?d.slice(0,7):''}
 function artTxt(n){return n+(n===1?' arte':' artes')}
+function ativTxt(n){return n+(n===1?' mês ativo':' meses ativos')}
 function mesTxt(n){return n+(n===1?' mês':' meses')}
-function mbdEl(c){var e=el('span','mbd'+(c.mt>=3?' pt':''));if(c.mt>=3){e.appendChild(el('span','gs','★'));e.appendChild(document.createTextNode(' '))}e.appendChild(document.createTextNode(c.mt<=0?'sem parceria ainda':mesTxt(c.mt)+' de parceria'));if(c.prev)e.title=c.mo+' com projetos cadastrados + '+c.prev+' anteriores';return e}
+function mbdEl(c){var e=el('span','mbd'+(c.mt>=3?' pt':''));if(c.mt>=3){e.appendChild(el('span','gs','★'));e.appendChild(document.createTextNode(' '))}e.appendChild(document.createTextNode(c.mt<=0?'sem parceria ainda':ativTxt(c.mt)));if(c.prev)e.title=c.mo+' com projetos cadastrados + '+c.prev+' anteriores';return e}
 function oTs(o){return o.id>1e12&&o.id<4e12?o.id:(o.start?new Date(o.start+'T12:00:00').getTime():0)}
 function cavBg(n){var h=0,t=keyN(n);for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return ['#F6A1B5','#FBD5DF','#FFF3B0'][h%3]}
 function cliAv(name,sz,p){if(p===undefined){var r=cliRec(name);p=r&&r.photo||''}var a=el('span','cav'+(sz?' '+sz:''));
@@ -1369,8 +1370,8 @@ var L=cliData();
 var nw=L.filter(function(c){return c.mt<3}).sort(function(a,c){return (c.last||0)-(a.last||0)||a.name.localeCompare(c.name)});
 var wt=L.filter(function(c){return c.mt>=3}).sort(function(a,c){return c.mt-a.mt||a.name.localeCompare(c.name)});
 var g=el('div','drs');
-g.appendChild(drawer('✦ Pontuais & Recentes',nw,function(c){return mini(c,c.n===0&&!c.prev?'cadastrado · sem projetos':mesTxt(c.mt)+' de parceria · '+c.n+(c.n===1?' projeto':' projetos'))},'Nenhum cliente por aqui ainda','hi2 cdr'));
-var vd=drawer('Parceiros de Casa',wt,function(c){return mini(c,mesTxt(c.mt)+' de parceria · '+c.n+(c.n===1?' projeto':' projetos'))},'Ainda sem parceiros de casa. Com 3 meses de projetos, eles aparecem aqui ★','md2 cdr'),vh=vd.querySelector('h3');vh.textContent='';vh.appendChild(el('i','gstar','★'));vh.appendChild(document.createTextNode('Parceiros de Casa'));g.appendChild(vd);
+g.appendChild(drawer('✦ Pontuais & Recentes',nw,function(c){return mini(c,c.n===0&&!c.prev?'cadastrado · sem projetos':ativTxt(c.mt)+' · '+c.n+(c.n===1?' projeto':' projetos'))},'Nenhum cliente por aqui ainda','hi2 cdr'));
+var vd=drawer('Parceiros de Casa',wt,function(c){return mini(c,ativTxt(c.mt)+' · '+c.n+(c.n===1?' projeto':' projetos'))},'Ainda sem parceiros de casa. Com 3 meses de projetos, eles aparecem aqui ★','md2 cdr gold'),vh=vd.querySelector('h3');vh.textContent='';vh.appendChild(el('i','gstar','★'));vh.appendChild(document.createTextNode('Parceiros de Casa'));g.appendChild(vd);
 r.appendChild(g);
 var h2=el('div','hd');h2.appendChild(el('h2',null,cliView==='cards'?'Todas as fichas':'Tabela de pagamentos'));h2.appendChild(el('span','sy',L.length+(L.length===1?' cliente':' clientes')));r.appendChild(h2);
 if(!L.length){r.appendChild(el('div','empty','nenhum cliente ainda'));return}
